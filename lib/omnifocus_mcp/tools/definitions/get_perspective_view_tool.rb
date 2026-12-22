@@ -36,20 +36,23 @@ module OmnifocusMcp
 
         def call(**args)
           McpEnvelope.safely("getting perspective view") do
-            params = Params::GetPerspectiveViewParams.from_mcp(args)
-            limit = Operations::GetPerspectiveView.normalize_limit(params.limit)
-            # TODO: I don't like this nested function call
-            operation.call(
-              Params::GetPerspectiveViewParams.new(
-                perspective_name: params.perspective_name, limit: limit, fields: params.fields
-              )
-            ).fold(
-              on_ok: lambda do |items|
-                McpEnvelope::ToolReply.success(Presenters::PerspectiveView.format(args[:perspectiveName], items, limit))
-              end,
+            params = normalized_params(args)
+            operation.call(params).fold(
+              on_ok: ->(items) { success_reply(args[:perspectiveName], items, params.limit) },
               on_error: ->(err) { McpEnvelope::ToolReply.failure(Messages::ListTools.perspective_view_failure(err)) }
             )
           end
+        end
+
+        private
+
+        def normalized_params(args)
+          params = Params::GetPerspectiveViewParams.from_mcp(args)
+          params.with(limit: Operations::GetPerspectiveView.normalize_limit(params.limit))
+        end
+
+        def success_reply(perspective_name, items, limit)
+          McpEnvelope::ToolReply.success(Presenters::PerspectiveView.format(perspective_name, items, limit))
         end
       end
     end

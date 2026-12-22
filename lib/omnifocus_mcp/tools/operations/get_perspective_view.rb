@@ -48,17 +48,11 @@ module OmnifocusMcp
         end
 
         def call(params)
-          Params::McpBoundary.coerce(Params::GetPerspectiveViewParams, params).then do |params|
-            perspective_name = params.perspective_name.to_s
-            return OmnifocusMcp::Result.error("Perspective name is required") if Utils::Blank.blank?(perspective_name)
+          params = Params::McpBoundary.coerce(Params::GetPerspectiveViewParams, params)
+          perspective_name = params.perspective_name.to_s
+          return OmnifocusMcp::Result.error("Perspective name is required") if Utils::Blank.blank?(perspective_name)
 
-            limit = normalize_limit(params.limit)
-            fields = params.fields
-            args = generator.args(perspective_name:, limit:)
-
-            script_runner.execute_omnifocus_script(generator.script_path, args:)
-                         .and_then { |response| classify_response(response:, fields:, limit:) }
-          end
+          fetch_items(perspective_name:, limit: normalize_limit(params.limit), fields: params.fields)
         rescue StandardError => e
           OmnifocusMcp.logger.warn("[get_perspective_view] Error: #{e}")
           OmnifocusMcp::Result.error(e.message || "Unknown error occurred")
@@ -104,6 +98,11 @@ module OmnifocusMcp
         end
 
         private
+
+        def fetch_items(perspective_name:, limit:, fields:)
+          script_runner.execute_omnifocus_script(generator.script_path, args: generator.args(perspective_name:, limit:))
+                       .and_then { |response| classify_response(response:, fields:, limit:) }
+        end
 
         attr_reader :script_runner, :generator
       end

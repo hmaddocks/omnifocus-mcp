@@ -40,18 +40,14 @@ module OmnifocusMcp
         # Generate pure AppleScript for item editing. Dates are constructed
         # outside the `tell` block then referenced from within.
         class << self
-          # rubocop:disable-next Metrics/AbcSize
           def generate_apple_script(params)
             params = Params::McpBoundary.coerce(Params::EditItemParams, params)
             return missing_identifier_error if Utils::Blank.blank?(params.id, params.name)
 
-            name = Infrastructure::AppleScript.escape(params.name.to_s)
-            item_type = params.item_type.to_s
-            id = Infrastructure::AppleScript.escape(params.id.to_s)
             date_pre_scripts, date_assignments = collect_date_assignments(params)
             [
               date_pre_scripts.join("\n\n"),
-              Infrastructure::AppleScript.tell_document(document_body(item_type, id, name, params, date_assignments))
+              Infrastructure::AppleScript.tell_document(edit_body(params, date_assignments))
             ].reject(&:empty?).join("\n\n")
           end
 
@@ -63,6 +59,12 @@ module OmnifocusMcp
           end
 
           private
+
+          def escaped(value) = Infrastructure::AppleScript.escape(value.to_s)
+
+          def edit_body(params, date_assignments)
+            document_body(params.item_type.to_s, escaped(params.id), escaped(params.name), params, date_assignments)
+          end
 
           def run_script(script)
             stdout, stderr, status = Infrastructure::ScriptRunner.execute_applescript(script)

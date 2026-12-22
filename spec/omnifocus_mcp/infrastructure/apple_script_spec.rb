@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 require "omnifocus_mcp/infrastructure/apple_script"
-require "omnifocus_mcp/utils/apple_script"
-require "omnifocus_mcp/utils/apple_script_helpers"
 
 RSpec.describe OmnifocusMcp::Infrastructure::AppleScript do
   describe ".escape" do
@@ -163,17 +161,5 @@ RSpec.describe OmnifocusMcp::Infrastructure::AppleScript do
     it "checks the project name" do
       expect(script).to include(%("Community Outreach"))
     end
-  end
-end
-
-RSpec.describe OmnifocusMcp::Utils::AppleScript do
-  it "is a deprecated alias for Infrastructure::AppleScript" do
-    expect(described_class).to equal(OmnifocusMcp::Infrastructure::AppleScript)
-  end
-end
-
-RSpec.describe OmnifocusMcp::Utils::AppleScriptHelpers do
-  it "is a deprecated alias for Infrastructure::AppleScript" do
-    expect(described_class).to equal(OmnifocusMcp::Infrastructure::AppleScript)
   end
 end

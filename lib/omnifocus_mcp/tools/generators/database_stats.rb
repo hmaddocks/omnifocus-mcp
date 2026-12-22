@@ -63,7 +63,6 @@ module OmnifocusMcp
 
           def stats_script = STATS_SCRIPT
 
-          # rubocop:disable-next Metrics/MethodLength
           def changes_script(since_iso)
             escaped_since = Infrastructure::JsEmbed.double_quoted_string(since_iso)
 

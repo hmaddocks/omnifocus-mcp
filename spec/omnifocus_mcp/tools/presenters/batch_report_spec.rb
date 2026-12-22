@@ -3,9 +3,9 @@
 require "omnifocus_mcp/tools/presenters/batch_report"
 
 RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
-  Item = Data.define(:type, :name)
-  RemoveItem = Data.define(:item_type, :id, :name)
-  Removed = Data.define(:name)
+  let(:item_class) { Data.define(:type, :name) }
+  let(:remove_item_class) { Data.define(:item_type, :id, :name) }
+  let(:removed_class) { Data.define(:name) }
 
   describe ".format_success" do
     context "when all items succeeded" do
@@ -19,7 +19,7 @@ RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
       end
 
       let(:results) { [OmnifocusMcp::Result.ok("t1")] }
-      let(:items) { [Item.new(type: "task", name: "Buy milk")] }
+      let(:items) { [item_class.new(type: "task", name: "Buy milk")] }
 
       it "summarizes the successful item count" do
         expect(report).to start_with("✅ Successfully added 1 items.")
@@ -41,7 +41,7 @@ RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
       end
 
       let(:results) { [OmnifocusMcp::Result.ok("t1"), OmnifocusMcp::Result.error("boom")] }
-      let(:items) { [Item.new(type: "task", name: "Buy milk"), Item.new(type: "project", name: "Launch")] }
+      let(:items) { [item_class.new(type: "task", name: "Buy milk"), item_class.new(type: "project", name: "Launch")] }
 
       it "summarizes the failed item count" do
         expect(report).to include("⚠️ Failed to add 1 items.")
@@ -84,7 +84,7 @@ RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
       end
 
       let(:results) { [OmnifocusMcp::Result.error("boom")] }
-      let(:items) { [Item.new(type: "task", name: "Buy milk")] }
+      let(:items) { [item_class.new(type: "task", name: "Buy milk")] }
 
       it "includes processed item details" do
         expect(report).to include('- ❌ task: "Buy milk" - Error: boom')
@@ -104,8 +104,8 @@ RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
     context "when the removal succeeded" do
       subject(:detail) { described_class.remove_detail(result, original) }
 
-      let(:result) { OmnifocusMcp::Result.ok(Removed.new(name: "Old task")) }
-      let(:original) { RemoveItem.new(item_type: "task", id: "t1", name: nil) }
+      let(:result) { OmnifocusMcp::Result.ok(removed_class.new(name: "Old task")) }
+      let(:original) { remove_item_class.new(item_type: "task", id: "t1", name: nil) }
 
       it "uses the removed item name" do
         expect(detail).to eq('- ✅ task: "Old task"')
@@ -116,7 +116,7 @@ RSpec.describe OmnifocusMcp::Tools::Presenters::BatchReport do
       subject(:detail) { described_class.remove_detail(result, original) }
 
       let(:result) { OmnifocusMcp::Result.error("not found") }
-      let(:original) { RemoveItem.new(item_type: "task", id: nil, name: "Old task") }
+      let(:original) { remove_item_class.new(item_type: "task", id: nil, name: "Old task") }
 
       it "uses the original identifier and error" do
         expect(detail).to eq("- ❌ task: Old task - Error: not found")

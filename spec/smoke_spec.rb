@@ -22,7 +22,7 @@ module OmnifocusMcpSmokeHelpers
   end
 
   def mcp_session(*messages)
-    messages.map { |message| JSON.generate(message) }.join("\n") + "\n"
+    messages.map { |message| "#{JSON.generate(message)}\n" }.join
   end
 
   def initialize_request

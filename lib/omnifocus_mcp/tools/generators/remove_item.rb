@@ -14,8 +14,8 @@ module OmnifocusMcp
               params = Params::McpBoundary.coerce(Params::RemoveItemParams, params)
               return missing_identifier_error if Utils::Blank.blank?(params.id, params.name)
 
-              id = Infrastructure::AppleScript.escape(params.id.to_s)
-              name = Infrastructure::AppleScript.escape(params.name.to_s)
+              id = escaped(params.id)
+              name = escaped(params.name)
               item_type = params.item_type.to_s
 
               Infrastructure::AppleScript.tell_document(document_body(item_type:, id:, name:))
@@ -23,6 +23,8 @@ module OmnifocusMcp
           end
 
           private
+
+          def escaped(value) = Infrastructure::AppleScript.escape(value.to_s)
 
           def merge_params(params, kwargs)
             return params || {} if kwargs.empty?

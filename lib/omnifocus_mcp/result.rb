@@ -28,15 +28,19 @@ module OmnifocusMcp
     def self.all(results)
       case results
       when Array
-        first_error = results.find(&:error?)
-        first_error || Result.ok(results.map(&:ok))
+        all_of_array(results)
       when Hash
-        first_error = results.each_value.find(&:error?)
-        first_error || Result.ok(results.transform_values(&:ok))
+        all_of_hash(results)
       else
         raise ArgumentError, "Result.all expects an Array or Hash, got #{results.class}"
       end
     end
+
+    def self.all_of_array(results) = results.find(&:error?) || Result.ok(results.map(&:ok))
+
+    def self.all_of_hash(results) = results.each_value.find(&:error?) || Result.ok(results.transform_values(&:ok))
+
+    private_class_method :all_of_array, :all_of_hash
 
     def ok? = !value.nil?
 

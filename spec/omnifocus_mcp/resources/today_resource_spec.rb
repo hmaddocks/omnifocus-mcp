@@ -13,7 +13,7 @@ RSpec.describe OmnifocusMcp::Resources::TodayResource do
     OmnifocusMcp::Result.ok(match.new(items: items, count: items.length))
   end
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes the canonical URI" do
       expect(described_class.uri).to eq("omnifocus://today")
     end
@@ -78,39 +78,39 @@ RSpec.describe OmnifocusMcp::Resources::TodayResource do
       end
 
       it "queries tasks due today with the documented fields" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { due_on: 0 },
             fields: described_class::DUE_FIELDS
           )
-        ).and_return(ok_match(due))
-
-        payload
+        )
       end
 
       it "queries tasks planned today with the documented fields" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { planned_on: 0 },
             fields: described_class::PLANNED_FIELDS
           )
-        ).and_return(ok_match(planned))
-
-        payload
+        )
       end
 
       it "queries overdue tasks with the documented fields" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { status: ["Overdue"] },
             fields: described_class::OVERDUE_FIELDS
           )
-        ).and_return(ok_match(overdue))
-
-        payload
+        )
       end
 
       it "bundles results under the expected keys" do

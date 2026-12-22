@@ -36,7 +36,7 @@ RSpec.describe OmnifocusMcp::Resources::StatsResource do
     }
   end
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes the canonical URI" do
       expect(described_class.uri).to eq("omnifocus://stats")
     end
@@ -64,10 +64,9 @@ RSpec.describe OmnifocusMcp::Resources::StatsResource do
       end
 
       it "delegates to database_stats" do
-        expect(OmnifocusMcp::Tools::Operations::DatabaseStats).to receive(:database_stats)
-          .and_return(OmnifocusMcp::Result.ok(stats))
-
         payload
+
+        expect(OmnifocusMcp::Tools::Operations::DatabaseStats).to have_received(:database_stats)
       end
 
       it "returns the stats hash" do

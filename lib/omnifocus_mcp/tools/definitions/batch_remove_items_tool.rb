@@ -42,12 +42,14 @@ module OmnifocusMcp
           McpEnvelope.safely("processing batch removal") do
             operation.call(items).fold(
               on_ok: ->(results) { success_reply(results, items) },
-              on_error: ->(err) { McpEnvelope::ToolReply.failure(Presenters::BatchReport.format_failure(err)) }
+              on_error: ->(err) { failure_reply(err) }
             )
           end
         end
 
         private
+
+        def failure_reply(err) = McpEnvelope::ToolReply.failure(Presenters::BatchReport.format_failure(err))
 
         def any_missing_identifier?(items) = items.any? { |i| Utils::Blank.blank?(i.id, i.name) }
 

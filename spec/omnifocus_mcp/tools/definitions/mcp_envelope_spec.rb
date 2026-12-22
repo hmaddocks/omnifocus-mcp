@@ -112,7 +112,8 @@ RSpec.describe OmnifocusMcp::Tools::Definitions::McpEnvelope do
 
     context "when the block raises outside StandardError" do
       it "does not rescue the error" do
-        expect { described_class.safely("doing stuff") { raise Exception, "nope" } } # rubocop:disable Lint/RaiseException
+        # rubocop:disable-next Lint/RaiseException -- must raise outside StandardError to prove safely does not rescue it
+        expect { described_class.safely("doing stuff") { raise Exception, "nope" } }
           .to raise_error(Exception, "nope")
       end
     end

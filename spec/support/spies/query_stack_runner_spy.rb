@@ -8,7 +8,7 @@ class QueryStackRunnerSpy
     @sources = []
   end
 
-  def execute_omnifocus_source(source, args: nil)
+  def execute_omnifocus_source(source, **)
     @sources << source
     OmnifocusMcp::Result.ok(@response)
   end

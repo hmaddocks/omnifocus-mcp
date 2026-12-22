@@ -47,19 +47,19 @@ module OmnifocusMcp
         end
 
         def classify_response(response:, summary:)
-          shape = response.is_a?(Hash) ? response.transform_keys(&:to_sym) : nil
+          unless response.is_a?(Hash)
+            return OmnifocusMcp::Result.error("Unexpected response from queryOmnifocus: #{response.inspect}")
+          end
 
-          case shape
+          case response.transform_keys(&:to_sym)
           in { error: String => msg }
             OmnifocusMcp::Result.error(msg)
           in { items: Array => items, count: Integer => count }
             OmnifocusMcp::Result.ok(build_match(items:, count:, summary: summary))
           in { count: Integer => count }
             OmnifocusMcp::Result.ok(Match.new(items: nil, count: count))
-          in Hash
+          else
             OmnifocusMcp::Result.ok(Match.new(items: nil, count: nil))
-          in nil
-            OmnifocusMcp::Result.error("Unexpected response from queryOmnifocus: #{response.inspect}")
           end
         end
 

@@ -30,13 +30,8 @@ module OmnifocusMcp
         default_operation_factory { Operations::RemoveItem.method(:call) }
 
         def call(**args)
-          if missing_identifier?(args)
-            return McpEnvelope::ToolReply.failure(Messages::RemoveItem.missing_identifier).to_envelope
-          end
-
-          unless %w[task project].include?(args[:itemType])
-            return McpEnvelope::ToolReply.failure(Messages::RemoveItem.invalid_item_type(args[:itemType])).to_envelope
-          end
+          failure = validation_failure(args)
+          return McpEnvelope::ToolReply.failure(failure).to_envelope if failure
 
           McpEnvelope.safely("removing #{args[:itemType]}") do
             operation.call(Params::RemoveItemParams.from_mcp(args)).fold(
@@ -47,6 +42,12 @@ module OmnifocusMcp
         end
 
         private
+
+        def validation_failure(args)
+          return Messages::RemoveItem.missing_identifier if missing_identifier?(args)
+
+          Messages::RemoveItem.invalid_item_type(args[:itemType]) unless %w[task project].include?(args[:itemType])
+        end
 
         def missing_identifier?(args) = Utils::Blank.blank?(args[:id], args[:name])
       end
