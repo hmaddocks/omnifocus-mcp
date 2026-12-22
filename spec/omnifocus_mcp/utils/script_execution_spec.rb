@@ -555,7 +555,7 @@ RSpec.describe OmnifocusMcp::Utils::ScriptExecution do
       let(:status) { capture_result[2] }
 
       before do
-        ENV["OMNIFOCUS_MCP_SCRIPT_TIMEOUT_SEC"] = "0.1"
+        ENV["OMNIFOCUS_MCP_SCRIPT_TIMEOUT_SEC"] = "0.02"
         described_class.reset!
       end
 
@@ -564,7 +564,7 @@ RSpec.describe OmnifocusMcp::Utils::ScriptExecution do
       end
 
       it "returns a timeout message on stderr" do
-        expect(stderr).to include("osascript timed out after 0.1s")
+        expect(stderr).to include("osascript timed out after 0.02s")
       end
 
       it "returns a failed status" do
