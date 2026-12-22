@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Fix a crash (stack overflow) when the JSON-RPC compatibility patch is applied more than once. The stdio transport patch is now a prepended module and has specs
+- Fix all RuboCop offenses without inline disables, apart from a few documented exceptions. Long methods are split into small helpers with unchanged output, and `.rubocop.yml` now counts heredocs as one line and skips the tool schema DSL in `BlockLength`
+
 ## [1.1]
 
 - Fix `hasNote: false` excluding tasks with empty notes
