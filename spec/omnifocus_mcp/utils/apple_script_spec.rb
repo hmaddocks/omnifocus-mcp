@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
 require "omnifocus_mcp/utils/apple_script"
+require "omnifocus_mcp/infrastructure/apple_script"
 
 # Core AppleScript DSL: indent, escape, tell_document, find_item, tag_assignment.
 RSpec.describe OmnifocusMcp::Utils::AppleScript do
+  it "is a deprecated alias for Infrastructure::AppleScript" do
+    expect(described_class).to equal(OmnifocusMcp::Infrastructure::AppleScript)
+  end
+
   describe ".indent" do
     it "prefixes every non-empty line with the given prefix" do
       input = "alpha\nbeta\ngamma\n"

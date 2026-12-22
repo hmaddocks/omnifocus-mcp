@@ -28,38 +28,46 @@ module OmnifocusMcp
           end
 
           def format_parts(item)
-            parts = []
-            flag = item["flagged"] ? "🚩 " : ""
-            checkbox = item["completed"] ? "☑" : "☐"
-            parts << "#{checkbox} #{flag}#{item["name"] || "Unnamed"}"
-
-            parts << "(#{item["projectName"]})" if item["projectName"]
-            if item["dueDate"]
-              parts << "[due: #{Definitions::DateFormatter.format_date(item["dueDate"],
-                                                                       style: :compact)}]"
-            end
-            if item["deferDate"]
-              parts << "[defer: #{Definitions::DateFormatter.format_date(item["deferDate"],
-                                                                         style: :compact)}]"
-            end
-            append_estimate(parts, item["estimatedMinutes"])
-            parts << "<#{item["tagNames"].join(",")}>" if item["tagNames"] && !item["tagNames"].empty?
-            parts << "##{item["taskStatus"].downcase}" if item["taskStatus"] && item["taskStatus"] != "Available"
-            parts << "[#{item["id"]}]" if item["id"]
-            parts
+            [
+              title_part(item),
+              ("(#{item["projectName"]})" if item["projectName"]),
+              date_part("due", item["dueDate"]),
+              date_part("defer", item["deferDate"]),
+              estimate_part(item["estimatedMinutes"]),
+              tags_part(item["tagNames"]),
+              status_part(item["taskStatus"]),
+              ("[#{item["id"]}]" if item["id"])
+            ].compact
           end
 
-          def append_estimate(parts, estimated_minutes)
+          def title_part(item)
+            flag = item["flagged"] ? "🚩 " : ""
+            checkbox = item["completed"] ? "☑" : "☐"
+            "#{checkbox} #{flag}#{item["name"] || "Unnamed"}"
+          end
+
+          def date_part(label, value)
+            return unless value
+
+            "[#{label}: #{Definitions::DateFormatter.format_date(value, style: :compact)}]"
+          end
+
+          def estimate_part(estimated_minutes)
             return unless estimated_minutes
 
             minutes = estimated_minutes.to_i
-            formatted = if minutes >= 60
-                          remainder = minutes % 60
-                          remainder.positive? ? "#{minutes / 60}h#{remainder}m" : "#{minutes / 60}h"
-                        else
-                          "#{minutes}m"
-                        end
-            parts << "(#{formatted})"
+            return "(#{minutes}m)" if minutes < 60
+
+            remainder = minutes % 60
+            remainder.positive? ? "(#{minutes / 60}h#{remainder}m)" : "(#{minutes / 60}h)"
+          end
+
+          def tags_part(tag_names)
+            "<#{tag_names.join(",")}>" if tag_names && !tag_names.empty?
+          end
+
+          def status_part(task_status)
+            "##{task_status.downcase}" if task_status && task_status != "Available"
           end
 
           def append_note_preview(output, note)

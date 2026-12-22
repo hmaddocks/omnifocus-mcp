@@ -40,11 +40,16 @@ module OmnifocusMcp
         # Convert a parsed filter to a days-from-`today` Integer for query scripts.
         def to_days(filter)
           case filter
-          when :today     then 0
-          when :tomorrow  then 1
-          when :this_week then 7
-          when :next_week then 14
-          when Numeric    then filter
+          when :today
+            0
+          when :tomorrow
+            1
+          when :this_week
+            7
+          when :next_week
+            14
+          when Numeric
+            filter
           else
             raise ArgumentError, "expected Symbol or Numeric date filter, got #{filter.inspect}"
           end

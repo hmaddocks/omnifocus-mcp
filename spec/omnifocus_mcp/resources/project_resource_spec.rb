@@ -11,7 +11,7 @@ RSpec.describe OmnifocusMcp::Resources::ProjectResource do
     OmnifocusMcp::Result.ok(match.new(items: task_items, count: task_items.length))
   end
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes a templated URI" do
       expect(described_class.uri).to eq("omnifocus://project/{name}")
     end
@@ -51,15 +51,17 @@ RSpec.describe OmnifocusMcp::Resources::ProjectResource do
       let(:query_result) { ok_match(items) }
 
       it "queries by project_name" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        allow(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).and_return(query_result)
+
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { project_name: "Errands" },
             fields: described_class::FIELDS
           )
-        ).and_return(query_result)
-
-        payload
+        )
       end
 
       it "returns project task items" do
@@ -75,15 +77,17 @@ RSpec.describe OmnifocusMcp::Resources::ProjectResource do
       let(:query_result) { ok_match([]) }
 
       it "passes the decoded project name to QueryOmnifocus" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        allow(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).and_return(query_result)
+
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { project_name: "Side Hustle" },
             fields: described_class::FIELDS
           )
-        ).and_return(query_result)
-
-        payload
+        )
       end
 
       it "returns an empty array" do
@@ -99,15 +103,17 @@ RSpec.describe OmnifocusMcp::Resources::ProjectResource do
       let(:query_result) { ok_match([]) }
 
       it "queries with an empty project_name" do
-        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+        allow(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).and_return(query_result)
+
+        payload
+
+        expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
           an_object_having_attributes(
             entity: "tasks",
             filters: { project_name: "" },
             fields: described_class::FIELDS
           )
-        ).and_return(query_result)
-
-        payload
+        )
       end
 
       it "returns an empty array" do

@@ -22,7 +22,6 @@ module OmnifocusMcp
 
         DATE_FILTER_FIELDS = %i[due_within deferred_until planned_within due_on defer_on planned_on].freeze
 
-        # rubocop:disable-next Metrics/BlockLength
         arguments do
           required(:entity).filled(included_in?: %w[tasks projects folders]).description(
             "Type of entity to query. Choose 'tasks' for individual tasks, 'projects' for projects, " \

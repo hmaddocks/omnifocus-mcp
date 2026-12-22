@@ -77,16 +77,18 @@ module OmnifocusMcp
           # plain Ruby values + AppleScript-escaped strings.
           def extract_fields(params)
             {
-              name: Infrastructure::AppleScript.escape(params.name.to_s),
+              name: escaped(params.name),
               note: Infrastructure::AppleScript.multiline_string(params.note.to_s),
-              project_name: Infrastructure::AppleScript.escape(params.project_name.to_s),
-              parent_task_id: Infrastructure::AppleScript.escape(params.parent_task_id.to_s),
-              parent_task_name: Infrastructure::AppleScript.escape(params.parent_task_name.to_s),
+              project_name: escaped(params.project_name),
+              parent_task_id: escaped(params.parent_task_id),
+              parent_task_name: escaped(params.parent_task_name),
               flagged: params.flagged == true,
               estimated_minutes: estimated_minutes(params.estimated_minutes),
               tags: params.tags || []
             }
           end
+
+          def escaped(value) = Infrastructure::AppleScript.escape(value.to_s)
 
           def estimated_minutes(value)
             return "" if Utils::Blank.blank?(value)
@@ -215,7 +217,6 @@ module OmnifocusMcp
             APPLESCRIPT
           end
 
-          # rubocop:disable-next Metrics/MethodLength
           def parent_lookup_by_name(fields)
             <<~APPLESCRIPT.chomp
               if parentTask is missing value and "#{fields[:parent_task_name]}" is not "" then
@@ -285,7 +286,6 @@ module OmnifocusMcp
             ["-- Set #{label} date", "set #{label} date of newTask to #{value}"]
           end
 
-          # rubocop:disable-next Metrics/MethodLength
           def placement_derivation(project_name)
             <<~APPLESCRIPT.chomp
               -- Derive placement from container; distinguish real parent vs project root task

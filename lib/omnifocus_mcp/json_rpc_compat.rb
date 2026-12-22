@@ -34,37 +34,10 @@ module OmnifocusMcp
     end
     private_class_method :patch_server_send_error!
 
-    # rubocop:disable-next Metrics
     def patch_stdio_transport!
       return if stdio_transport_patched?
 
-      FastMcp::Transports::StdioTransport.class_eval do
-        alias_method :start_without_json_rpc_compat, :start
-
-        def start
-          @logger.info("Starting STDIO transport")
-          @running = true
-
-          while @running && (line = $stdin.gets)
-            stripped = OmnifocusMcp::JsonRpcCompat.normalize_line(line)
-            next if stripped.empty?
-
-            begin
-              process_message(stripped)
-            rescue StandardError => e
-              @logger.error("Error processing message: #{e.message}")
-              @logger.error(e.backtrace.join("\n"))
-              send_error(-32_000, "Internal error: #{e.message}")
-            end
-          end
-        end
-
-        alias_method :send_error_without_json_rpc_compat, :send_error
-
-        def send_error(code, message, id = nil)
-          send_error_without_json_rpc_compat(code, message, OmnifocusMcp::JsonRpcCompat.normalize_id(id))
-        end
-      end
+      FastMcp::Transports::StdioTransport.prepend(StdioTransportPatch)
     end
     private_class_method :patch_stdio_transport!
 
@@ -74,8 +47,36 @@ module OmnifocusMcp
     private_class_method :server_send_error_patched?
 
     def stdio_transport_patched?
-      FastMcp::Transports::StdioTransport.private_method_defined?(:start_without_json_rpc_compat)
+      FastMcp::Transports::StdioTransport <= StdioTransportPatch
     end
     private_class_method :stdio_transport_patched?
+
+    # Prepended into FastMcp::Transports::StdioTransport by {JsonRpcCompat.apply!}.
+    # Mirrors fast-mcp 1.6's `start`, but skips blank lines and re-labels input as UTF-8.
+    module StdioTransportPatch
+      def start
+        @logger.info("Starting STDIO transport")
+        @running = true
+
+        while @running && (line = $stdin.gets)
+          stripped = JsonRpcCompat.normalize_line(line)
+          process_message_safely(stripped) unless stripped.empty?
+        end
+      end
+
+      private
+
+      def process_message_safely(message)
+        process_message(message)
+      rescue StandardError => e
+        @logger.error("Error processing message: #{e.message}")
+        @logger.error(e.backtrace.join("\n"))
+        send_error(-32_000, "Internal error: #{e.message}")
+      end
+
+      def send_error(code, message, id = nil)
+        super(code, message, JsonRpcCompat.normalize_id(id))
+      end
+    end
   end
 end

@@ -13,15 +13,19 @@ module OmnifocusMcp
             return JSON.pretty_generate(json_payload(args:, params:, match:)) if output_format(params) == "json"
             return "Found #{match.count} #{params.entity} matching your criteria." if params.summary
 
-            items = match.items || []
-            output = QueryResults.format_query_results(items:, entity: params.entity, filters: args[:filters])
-            output += limit_warning(params.limit) if params.limit && items.length == params.limit
-            output
+            text_reply(args:, params:, match:)
           end
 
           def failure(error) = "Query failed: #{error}"
 
           private
+
+          def text_reply(args:, params:, match:)
+            items = match.items || []
+            QueryResults.format_query_results(items:, entity: params.entity, filters: args[:filters]).then do |output|
+              params.limit && items.length == params.limit ? output + limit_warning(params.limit) : output
+            end
+          end
 
           def output_format(params)
             params.respond_to?(:to_h) ? params.to_h[:format] : nil

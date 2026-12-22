@@ -16,7 +16,6 @@ module OmnifocusMcp
         tool_name "add_omnifocus_task"
         description "Add a new task to OmniFocus"
 
-        # rubocop:disable-next Metrics/BlockLength
         arguments do
           required(:name).filled(:string).description("The name of the task")
           optional(:note).filled(:string).description("Additional notes for the task")

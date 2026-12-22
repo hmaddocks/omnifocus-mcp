@@ -140,12 +140,12 @@ RSpec.describe OmnifocusMcp::Result do
     end
 
     it "marks the result as an error when the block raises" do
-      r = described_class.ok(1).map { raise "kaboom" } # rubocop: disable Lint/UnreachableLoop
+      r = described_class.ok(1).map { raise "kaboom" } # rubocop:disable Lint/UnreachableLoop -- Result#map, not a loop
       expect(r.error?).to be true
     end
 
     it "captures the exception message as the error payload" do
-      r = described_class.ok(1).map { raise "kaboom" } # rubocop: disable Lint/UnreachableLoop
+      r = described_class.ok(1).map { raise "kaboom" } # rubocop:disable Lint/UnreachableLoop -- Result#map, not a loop
       expect(r.error).to eq("kaboom")
     end
   end

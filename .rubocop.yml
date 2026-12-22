@@ -16,15 +16,28 @@ Metrics/BlockLength:
   Exclude:
     - "*.gemspec"
     - spec/**/*_spec.rb
+    - lib/omnifocus_mcp/tools/definitions/*_tool.rb
 
 Metrics/ClassLength:
   Enabled: false
 
+Metrics/ModuleLength:
+  Enabled: false
+
 Metrics/MethodLength:
   Max: 20
+  CountAsOne: ["heredoc", "array", "hash"]
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false
 
 RSpec/ExampleLength:
   Max: 20
+
+RSpec/DescribeClass:
+  Exclude:
+    - spec/smoke_spec.rb
+    - spec/omnifocus_mcp/tools/conventions_spec.rb
 
 RSpec/MultipleMemoizedHelpers:
   Enabled: false

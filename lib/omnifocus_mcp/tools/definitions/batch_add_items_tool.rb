@@ -16,7 +16,6 @@ module OmnifocusMcp
         tool_name "batch_add_items"
         description "Add multiple tasks or projects to OmniFocus in a single operation"
 
-        # rubocop:disable-next Metrics/BlockLength
         arguments do
           required(:items).array(:hash) do
             required(:type).filled(included_in?: %w[task project])

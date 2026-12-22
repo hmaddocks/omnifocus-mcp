@@ -31,14 +31,8 @@ module OmnifocusMcp
         end
 
         def call(items)
-          batch_items = Array(items).map { |item| coerce_item(item) }
-                                    .then { |coerced| build_batch_items(coerced) }
-
-          return OmnifocusMcp::Result.ok(batch_items.map(&:result)) if try_bulk_add!(batch_items:)
-
-          planner = Planner.new(batch_items).prepare!
-          process_items(ordered: planner.processing_order, planner:)
-          planner.finalize_unresolved!
+          batch_items = build_batch_items(Array(items).map { |item| coerce_item(item) })
+          add_sequentially(batch_items) unless try_bulk_add!(batch_items:)
 
           OmnifocusMcp::Result.ok(batch_items.map(&:result))
         rescue StandardError => e
@@ -49,6 +43,12 @@ module OmnifocusMcp
         private
 
         attr_reader :add_task, :add_project, :execute_applescript, :bulk_executor
+
+        def add_sequentially(batch_items)
+          planner = Planner.new(batch_items).prepare!
+          process_items(ordered: planner.processing_order, planner:)
+          planner.finalize_unresolved!
+        end
 
         def try_bulk_add!(batch_items:)
           bulk_results = bulk_executor.run(batch_items, execute_applescript:)

@@ -9,7 +9,7 @@ RSpec.describe OmnifocusMcp::Resources::FlaggedResource do
 
   before { allow(OmnifocusMcp).to receive(:logger).and_return(instance_double(Logger, warn: nil)) }
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes the canonical URI" do
       expect(described_class.uri).to eq("omnifocus://flagged")
     end
@@ -42,15 +42,17 @@ RSpec.describe OmnifocusMcp::Resources::FlaggedResource do
         let(:expected_items) { [{ id: "f1", name: "Important", project_name: "Work", task_status: "Next" }] }
 
         it "queries with flagged: true" do
-          expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+          allow(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).and_return(query_result)
+
+          payload
+
+          expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
             an_object_having_attributes(
               entity: "tasks",
               filters: { flagged: true },
               fields: described_class::FIELDS
             )
-          ).and_return(query_result)
-
-          payload
+          )
         end
 
         it "returns flagged task items" do

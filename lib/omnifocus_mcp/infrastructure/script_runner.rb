@@ -23,8 +23,10 @@ module OmnifocusMcp
       STDOUT_PREVIEW_LIMIT = 200
 
       class << self
+        # rubocop:disable ThreadSafety/ClassInstanceVariable -- process-wide default runner; reset! is for specs
         def default = @default ||= new
         def reset! = @default = new
+        # rubocop:enable ThreadSafety/ClassInstanceVariable
 
         def runner = default.runner
 
@@ -135,8 +137,10 @@ module OmnifocusMcp
 
       def capture_osascript_with_timeout(*argv, timeout_sec:)
         Open3.popen3(*argv) do |_stdin, stdout, stderr, wait_thr|
+          # rubocop:disable ThreadSafety/NewThread -- drain both pipes concurrently so a full buffer cannot deadlock osascript
           out_thread = Thread.new { stdout.read }
           err_thread = Thread.new { stderr.read }
+          # rubocop:enable ThreadSafety/NewThread
 
           unless wait_thr.join(timeout_sec)
             terminate_osascript(wait_thr)
@@ -193,7 +197,6 @@ module OmnifocusMcp
 
       # Build the JXA wrapper that calls `app.evaluateJavascript` with the
       # OmniJS source embedded inside a backtick template literal.
-      # rubocop:disable-next Metrics/MethodLength
       def wrap_omnifocus_source(source:, args:)
         script_with_args =
           if Utils::Blank.blank?(args)

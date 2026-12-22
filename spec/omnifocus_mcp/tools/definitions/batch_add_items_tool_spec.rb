@@ -36,8 +36,11 @@ RSpec.describe OmnifocusMcp::Tools::Definitions::BatchAddItemsTool do
   end
 
   describe ".tool_name and .description" do
-    it "registers with the expected tool metadata" do
+    it "registers the expected tool name" do
       expect(described_class.tool_name).to eq("batch_add_items")
+    end
+
+    it "registers the expected description" do
       expect(described_class.description)
         .to eq("Add multiple tasks or projects to OmniFocus in a single operation")
     end
@@ -78,8 +81,7 @@ RSpec.describe OmnifocusMcp::Tools::Definitions::BatchAddItemsTool do
       end
 
       it "lists each successful item" do
-        expect(text).to include("- \u2705 project: \"Launch\"")
-        expect(text).to include("- \u2705 task: \"Sub\"")
+        expect(text).to include("- \u2705 project: \"Launch\"", "- \u2705 task: \"Sub\"")
       end
 
       it "does not mark the envelope as an error" do
@@ -137,8 +139,7 @@ RSpec.describe OmnifocusMcp::Tools::Definitions::BatchAddItemsTool do
       end
 
       it "lists each failed item" do
-        expect(text).to include("- \u274C task: \"A\" - Error: nope")
-        expect(text).to include("- \u274C task: \"B\" - Error: also nope")
+        expect(text).to include("- \u274C task: \"A\" - Error: nope", "- \u274C task: \"B\" - Error: also nope")
       end
     end
 

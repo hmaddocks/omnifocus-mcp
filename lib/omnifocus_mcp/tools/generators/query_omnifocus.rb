@@ -39,6 +39,21 @@ module OmnifocusMcp
         }.freeze
         private_constant :SORT_FIELD_ALIASES
 
+        # [push helper, JXA date field, filter key] in the order the conditions are emitted.
+        TASK_DATE_FILTERS = [
+          [:push_within, "dueDate", :due_within],
+          [:push_within, "plannedDate", :planned_within],
+          [:push_within, "deferDate", :deferred_until],
+          [:push_same_day, "dueDate", :due_on],
+          [:push_same_day, "deferDate", :defer_on],
+          [:push_same_day, "plannedDate", :planned_on],
+          [:push_same_day, "added", :added_on],
+          [:push_same_day, "completionDate", :completed_on],
+          [:push_within_past, "added", :added_within],
+          [:push_within_past, "completionDate", :completed_within]
+        ].freeze
+        private_constant :TASK_DATE_FILTERS
+
         class << self
           def escape_jxa(str) = Infrastructure::JsEmbed.double_quoted_string(str)
 
@@ -57,23 +72,21 @@ module OmnifocusMcp
           # carries +items+/+count+ alongside +error+ when it fails.
           #
           # JSON.parse hands us String keys; pattern matching wants Symbols. A
-          # non-Hash response (e.g. raw stdout from a parse failure) becomes
-          # +nil+ here so the +in nil+ arm can surface it as an error.
-          # rubocop:disable-next Metrics/CyclomaticComplexity
+          # non-Hash response (e.g. raw stdout from a parse failure) is surfaced as an error.
           def classify_response(response:, summary:)
-            shape = response.is_a?(Hash) ? response.transform_keys(&:to_sym) : nil
+            unless response.is_a?(Hash)
+              return OmnifocusMcp::Result.error("Unexpected response from queryOmnifocus: #{response.inspect}")
+            end
 
-            case shape
+            case response.transform_keys(&:to_sym)
             in { error: String => msg }
               OmnifocusMcp::Result.error(msg)
             in { items: Array => items, count: Integer => count }
               OmnifocusMcp::Result.ok(build_match(items:, count:, summary: summary))
             in { count: Integer => count }
               OmnifocusMcp::Result.ok(Match.new(items: nil, count: count))
-            in Hash
+            else
               OmnifocusMcp::Result.ok(Match.new(items: nil, count: nil))
-            in nil
-              OmnifocusMcp::Result.error("Unexpected response from queryOmnifocus: #{response.inspect}")
             end
           end
 
@@ -83,7 +96,6 @@ module OmnifocusMcp
           def build_match(items:, count:, summary:) = Match.new(items: summary ? nil : items, count: count)
 
           # Build the full JXA query script for the given params.
-          # rubocop:disable-next Metrics/AbcSize
           def generate_query_script(params)
             params = Params::McpBoundary.coerce(Params::QueryOmnifocusParams, params)
 
@@ -94,21 +106,24 @@ module OmnifocusMcp
 
             field_mapping = generate_field_mapping(entity:, fields: params.fields)
 
-            sort_property = resolve_sort_field(params.sort_by)
-            sort_logic = sort_property ? generate_sort_logic(sort_property, sort_order: params.sort_order) : ""
-
-            limit = params.limit
-            limit_logic = limit.is_a?(Integer) && limit.positive? ? "filtered = filtered.slice(0, #{limit});" : ""
-
             build_query_script(
               entity: entity,
               include_completed: params.include_completed == true,
               summary: params.summary == true,
               filter_conditions: filter_conditions,
               field_mapping: field_mapping,
-              sort_logic: sort_logic,
-              limit_logic: limit_logic
+              sort_logic: sort_logic_for(params),
+              limit_logic: limit_logic_for(params.limit)
             )
+          end
+
+          def sort_logic_for(params)
+            sort_property = resolve_sort_field(params.sort_by)
+            sort_property ? generate_sort_logic(sort_property, sort_order: params.sort_order) : ""
+          end
+
+          def limit_logic_for(limit)
+            limit.is_a?(Integer) && limit.positive? ? "filtered = filtered.slice(0, #{limit});" : ""
           end
 
           # Build the per-item filter expressions for the JXA `filter` body.
@@ -198,7 +213,6 @@ module OmnifocusMcp
             JS
           end
 
-          # rubocop:disable-next Metrics/MethodLength
           def apply_task_id_filters(filters:, conditions:)
             if filters[:project_id]
               safe_id = escape_jxa(filters[:project_id])
@@ -256,22 +270,12 @@ module OmnifocusMcp
             "if (!(#{tag_condition})) return false;"
           end
 
-          # rubocop:disable-next Metrics/AbcSize
           def apply_task_date_filters(filters:, conditions:)
             conditions << "if (item.flagged !== #{filters[:flagged]}) return false;" unless filters[:flagged].nil?
 
-            push_within(conditions:, field: "dueDate", value: filters[:due_within])
-            push_within(conditions:, field: "plannedDate", value: filters[:planned_within])
-            push_within(conditions:, field: "deferDate", value: filters[:deferred_until])
-
-            push_same_day(conditions:, field: "dueDate", value: filters[:due_on])
-            push_same_day(conditions:, field: "deferDate", value: filters[:defer_on])
-            push_same_day(conditions:, field: "plannedDate", value: filters[:planned_on])
-            push_same_day(conditions:, field: "added", value: filters[:added_on])
-            push_same_day(conditions:, field: "completionDate", value: filters[:completed_on])
-
-            push_within_past(conditions:, field: "added", value: filters[:added_within])
-            push_within_past(conditions:, field: "completionDate", value: filters[:completed_within])
+            TASK_DATE_FILTERS.each do |helper, field, key|
+              public_send(helper, conditions:, field:, value: filters[key])
+            end
           end
 
           def apply_task_misc_filters(filters:, conditions:)
@@ -423,7 +427,8 @@ module OmnifocusMcp
             "effectivePlannedDate" => "effectivePlannedDate: formatDate(item.effectivePlannedDate)",
             "tagNames" => "tagNames: item.tags ? item.tags.map(t => t.name) : []",
             "tags" => "tags: item.tags ? item.tags.map(t => t.id.primaryKey) : []",
-            "projectName" => 'projectName: item.containingProject ? item.containingProject.name : (item.inInbox ? "Inbox" : null)',
+            "projectName" => "projectName: item.containingProject ? item.containingProject.name : " \
+                             '(item.inInbox ? "Inbox" : null)',
             "projectId" => "projectId: item.containingProject ? item.containingProject.id.primaryKey : null",
             "parentId" => "parentId: item.parent ? item.parent.id.primaryKey : null",
             "childIds" => "childIds: item.children ? item.children.map(c => c.id.primaryKey) : []",

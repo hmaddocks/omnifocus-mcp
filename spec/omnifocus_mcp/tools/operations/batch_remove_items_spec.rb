@@ -26,9 +26,3 @@ RSpec.describe OmnifocusMcp::Tools::Operations::BatchRemoveItems do
     end
   end
 end
-
-class BatchOperationBulkSkip
-  def run(*)
-    nil
-  end
-end

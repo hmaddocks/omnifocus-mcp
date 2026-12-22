@@ -9,7 +9,7 @@ RSpec.describe OmnifocusMcp::Resources::InboxResource do
 
   before { allow(OmnifocusMcp).to receive(:logger).and_return(instance_double(Logger, warn: nil)) }
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes the canonical URI" do
       expect(described_class.uri).to eq("omnifocus://inbox")
     end
@@ -44,15 +44,17 @@ RSpec.describe OmnifocusMcp::Resources::InboxResource do
         let(:expected_items) { [{ id: "x", name: "Buy milk", due_date: "2026-05-23", tag_names: ["Home"] }] }
 
         it "queries with inbox: true" do
-          expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).with(
+          allow(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to receive(:call).and_return(query_result)
+
+          payload
+
+          expect(OmnifocusMcp::Tools::Operations::QueryOmnifocus).to have_received(:call).with(
             an_object_having_attributes(
               entity: "tasks",
               filters: { inbox: true },
               fields: described_class::FIELDS
             )
-          ).and_return(query_result)
-
-          payload
+          )
         end
 
         it "returns inbox task items" do

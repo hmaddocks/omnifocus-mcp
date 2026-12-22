@@ -6,7 +6,7 @@ RSpec.describe OmnifocusMcp::Resources::PerspectiveResource do
   let(:items) { [{ "id" => "p1", "name" => "Daily review", "projectName" => "Routines" }] }
   let(:snake_items) { [{ id: "p1", name: "Daily review", project_name: "Routines" }] }
 
-  context "metadata" do
+  describe "metadata" do
     it "exposes a templated URI" do
       expect(described_class.uri).to eq("omnifocus://perspective/{name}")
     end
@@ -40,11 +40,13 @@ RSpec.describe OmnifocusMcp::Resources::PerspectiveResource do
       let(:query_result) { OmnifocusMcp::Result.ok(items) }
 
       it "calls GetPerspectiveView with the URI name" do
-        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).with(
-          an_object_having_attributes(perspective_name: "Forecast")
-        ).and_return(query_result)
+        allow(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).and_return(query_result)
 
         payload
+
+        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to have_received(:call).with(
+          an_object_having_attributes(perspective_name: "Forecast")
+        )
       end
 
       it "returns perspective items" do
@@ -60,11 +62,13 @@ RSpec.describe OmnifocusMcp::Resources::PerspectiveResource do
       let(:query_result) { OmnifocusMcp::Result.ok([]) }
 
       it "passes the decoded name to GetPerspectiveView" do
-        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).with(
-          an_object_having_attributes(perspective_name: "Daily Review")
-        ).and_return(query_result)
+        allow(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).and_return(query_result)
 
         payload
+
+        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to have_received(:call).with(
+          an_object_having_attributes(perspective_name: "Daily Review")
+        )
       end
 
       it "returns an empty array" do
@@ -100,11 +104,13 @@ RSpec.describe OmnifocusMcp::Resources::PerspectiveResource do
       let(:query_result) { OmnifocusMcp::Result.error("Perspective name is required") }
 
       it "calls GetPerspectiveView with an empty name" do
-        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).with(
-          an_object_having_attributes(perspective_name: "")
-        ).and_return(query_result)
+        allow(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to receive(:call).and_return(query_result)
 
         payload
+
+        expect(OmnifocusMcp::Tools::Operations::GetPerspectiveView).to have_received(:call).with(
+          an_object_having_attributes(perspective_name: "")
+        )
       end
 
       it "surfaces the operation error" do

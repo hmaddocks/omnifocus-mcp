@@ -5,6 +5,8 @@ require "logger"
 module OmnifocusMcp
   module_function
 
+  # rubocop:disable ThreadSafety/ClassInstanceVariable -- one memoised logger per process; the stdio server is single-threaded
+
   # Application-wide logger writing to the current `$stderr`.
   #
   # Rebuilds when `$stderr` changes so test helpers that redirect stderr
@@ -32,4 +34,5 @@ module OmnifocusMcp
     @logger_stderr = $stderr
   end
   private :reset_logger_if_stderr_changed
+  # rubocop:enable ThreadSafety/ClassInstanceVariable
 end

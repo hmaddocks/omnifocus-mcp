@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
 require "omnifocus_mcp/utils/apple_script_helpers"
+require "omnifocus_mcp/infrastructure/apple_script"
 
 RSpec.describe OmnifocusMcp::Utils::AppleScriptHelpers do
+  it "is a deprecated alias for Infrastructure::AppleScript" do
+    expect(described_class).to equal(OmnifocusMcp::Infrastructure::AppleScript)
+  end
+
   describe "LOOKUP_KINDS" do
     it "lists folder and project" do
       expect(described_class::LOOKUP_KINDS).to eq(%i[folder project])

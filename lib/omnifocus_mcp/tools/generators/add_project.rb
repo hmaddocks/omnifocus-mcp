@@ -105,9 +105,7 @@ module OmnifocusMcp
             lines = ["-- Set project properties"]
             lines << %(set note of newProject to "#{fields[:note]}") unless fields[:note].empty?
 
-            %i[due_date defer_date].each do |key|
-              lines.concat(date_setter_lines(key, date_vars[key])) if date_vars[key]
-            end
+            lines.concat(date_setters(date_vars))
 
             lines << "set flagged of newProject to true" if fields[:flagged]
 
@@ -115,6 +113,11 @@ module OmnifocusMcp
             lines << "set estimated minutes of newProject to #{minutes}" unless minutes.empty?
             lines << "set sequential of newProject to #{fields[:sequential]}"
             lines.join("\n")
+          end
+
+          def date_setters(date_vars)
+            %i[due_date defer_date].select { |key| date_vars[key] }
+                                   .flat_map { |key| date_setter_lines(key, date_vars[key]) }
           end
 
           def date_setter_lines(key, var)
@@ -133,7 +136,6 @@ module OmnifocusMcp
           end
         end
       end
-      # rubocop:enable Metrics/ClassLength
     end
   end
 end
