@@ -7,14 +7,21 @@ module OmnifocusMcpSmokeHelpers
   BIN_PATH = File.expand_path("../bin/omnifocus-mcp", __dir__)
   GEMFILE_ENV = { "BUNDLE_GEMFILE" => File.expand_path("../Gemfile", __dir__) }.freeze
 
+  # Booting the executable dominates suite time, so each distinct invocation runs
+  # once and its frozen output is shared by the examples that inspect it.
+  RUNS = Hash.new do |runs, (stdin_data, *args)|
+    runs[[stdin_data, *args]] =
+      Open3.capture3(GEMFILE_ENV, "bundle", "exec", BIN_PATH, *args, stdin_data: stdin_data).each(&:freeze).freeze
+  end
+
   module_function
 
-  def run_mcp(stdin_data, *)
-    Open3.capture3(GEMFILE_ENV, "bundle", "exec", BIN_PATH, *, stdin_data: stdin_data)
+  def run_mcp(stdin_data, *args)
+    RUNS[[stdin_data, *args]]
   end
 
   def json_responses(stdout)
-    stdout.force_encoding(Encoding::UTF_8).each_line.filter_map do |line|
+    stdout.dup.force_encoding(Encoding::UTF_8).each_line.filter_map do |line|
       next unless line.strip.start_with?("{")
 
       JSON.parse(line)
