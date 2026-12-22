@@ -4,6 +4,7 @@
 
 - Fix a crash (stack overflow) when the JSON-RPC compatibility patch is applied more than once. The stdio transport patch is now a prepended module and has specs
 - Fix all RuboCop offenses without inline disables, apart from a few documented exceptions. Long methods are split into small helpers with unchanged output, and `.rubocop.yml` now counts heredocs as one line and skips the tool schema DSL in `BlockLength`
+- Speed up the spec suite from about 8s to 3s. The smoke specs launch the executable once per distinct command instead of once per example, and the `osascript` timeout specs use a shorter timeout
 
 ## [1.1]
 
